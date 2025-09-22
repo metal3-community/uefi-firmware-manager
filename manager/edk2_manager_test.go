@@ -12,40 +12,6 @@ import (
 	"github.com/metal3-community/uefi-firmware-manager/varstore"
 )
 
-func TestNewEDK2Manager(t *testing.T) {
-	type args struct {
-		firmwarePath string
-		logger       logr.Logger
-	}
-	tests := []struct {
-		name    string
-		args    args
-		wantErr bool
-	}{
-		{
-			name: "valid firmware path",
-			args: args{
-				firmwarePath: "/Users/atkini01/src/go/uefi-firmware-manager/data/d8-3a-dd-5a-44-36/RPI_EFI.fd",
-				logger:       logr.Discard().WithName("edk2-manager"),
-			},
-			wantErr: false,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := NewEDK2Manager(tt.args.firmwarePath, tt.args.logger)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("NewEDK2Manager() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
-			varList, err := got.GetVarList()
-			if len(varList) == 0 {
-				t.Errorf("NewEDK2Manager() = %v, want %v", len(varList), "non-empty varList")
-			}
-		})
-	}
-}
-
 func TestEDK2Manager_GetBootOrder(t *testing.T) {
 	type fields struct {
 		firmwarePath string

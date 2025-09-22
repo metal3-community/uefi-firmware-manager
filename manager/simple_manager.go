@@ -16,9 +16,6 @@ import (
 )
 
 var (
-	// Pre-decoded hex constant to avoid repeated parsing.
-	pxeOptData = efi.BmAutoCreateBootOptionGuid.Bytes()
-
 	// Pre-computed variable template for BootNext.
 	bootNextTemplate = &efi.EfiVar{
 		Name: efi.FromString("BootNext"),
@@ -26,9 +23,6 @@ var (
 		Attr: efi.EfiVariableDefault | efi.EfiVariableRuntimeAccess,
 		Data: []byte{0x99, 0x00},
 	}
-
-	// Pre-computed static parts for Boot0099 variable.
-	boot0099Name = efi.FromString("Boot0099")
 
 	// String builder pool for efficient string operations.
 	stringBuilderPool = sync.Pool{
@@ -65,14 +59,19 @@ func NewSimpleFirmwareManager(logger logr.Logger) (*SimpleFirmwareManager, error
 // GetFirmwareReader returns an io.Reader for firmware with PXE variables, optimized for throughput.
 func (sm *SimpleFirmwareManager) GetFirmwareReader(macAddr net.HardwareAddr) (io.Reader, error) {
 	// Use cached varstore to avoid repeated parsing
-	vs, varList, err := sm.getOrCreateVarstore()
+	vs, err := varstore.New(edk2.RpiEfi)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get varstore: %v", err)
+		return nil, err
+	}
+
+	vl, err := vs.GetVarList()
+	if err != nil {
+		return nil, err
 	}
 
 	// Clone the variable list for this request (shallow copy)
-	requestVarList := make(efi.EfiVarList, len(varList))
-	maps.Copy(requestVarList, varList)
+	requestVarList := make(efi.EfiVarList, len(vl))
+	maps.Copy(requestVarList, vl)
 
 	bootOption, err := efi.NewPxeBootOption(macAddr)
 	if err != nil {
