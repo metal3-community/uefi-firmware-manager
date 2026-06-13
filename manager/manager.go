@@ -5,30 +5,55 @@ import (
 	"net"
 
 	"github.com/metal3-community/uefi-firmware-manager/efi"
-	"github.com/metal3-community/uefi-firmware-manager/types"
 )
+
+// NetworkSettings contains network-related UEFI settings.
+type NetworkSettings struct {
+	MacAddress  string
+	IPAddress   string
+	SubnetMask  string
+	Gateway     string
+	DNSServers  []string
+	EnableIPv6  bool
+	EnableDHCP  bool
+	VLANEnabled bool
+	VLANID      string
+}
+
+// BootEntry represents a single UEFI boot entry.
+type BootEntry struct {
+	ID       string
+	Name     string
+	DevPath  string
+	Enabled  bool
+	OptData  string
+	Position int
+}
+
+// SystemInfo contains firmware and system information.
+type SystemInfo map[string]string
 
 // FirmwareManager provides methods to manipulate UEFI firmware variables.
 type FirmwareManager interface {
 	// Boot Order Management
 	GetBootOrder() ([]string, error)
 	SetBootOrder([]string) error
-	GetBootEntries() ([]types.BootEntry, error)
-	AddBootEntry(entry types.BootEntry) error
-	UpdateBootEntry(id string, entry types.BootEntry) error
+	GetBootEntries() ([]BootEntry, error)
+	AddBootEntry(entry BootEntry) error
+	UpdateBootEntry(id string, entry BootEntry) error
 	DeleteBootEntry(id string) error
 
 	GetVarList() (efi.EfiVarList, error)
 
-	SetBootLast(types.BootEntry) error
-	GetBootLast() (*types.BootEntry, error)
+	SetBootLast(BootEntry) error
+	GetBootLast() (*BootEntry, error)
 	SetBootNext(index uint16) error
 	GetBootNext() (uint16, error)
 	DeleteBootNext() error
 
 	// Network Management
-	GetNetworkSettings() (types.NetworkSettings, error)
-	SetNetworkSettings(settings types.NetworkSettings) error
+	GetNetworkSettings() (NetworkSettings, error)
+	SetNetworkSettings(settings NetworkSettings) error
 	GetMacAddress() (net.HardwareAddr, error)
 	SetMacAddress(mac net.HardwareAddr) error
 
@@ -50,7 +75,7 @@ type FirmwareManager interface {
 
 	// Device Specific Settings
 	SetConsoleConfig(consoleName string, baudRate int) error
-	GetSystemInfo() (types.SystemInfo, error)
+	GetSystemInfo() (SystemInfo, error)
 
 	// Firmware Updates
 	UpdateFirmware(firmwareData []byte) error

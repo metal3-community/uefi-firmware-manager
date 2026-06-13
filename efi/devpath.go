@@ -25,19 +25,19 @@ const (
 // DeviceSubType represents the subtype of EFI device path element.
 type DeviceSubType uint8
 
-// Hardware subtypes.
+// Hardware sub.
 const (
 	DevSubTypePCI      DeviceSubType = 0x01
 	DevSubTypeVendorHW DeviceSubType = 0x04
 )
 
-// ACPI subtypes.
+// ACPI sub.
 const (
 	DevSubTypeACPI DeviceSubType = 0x01
 	DevSubTypeGOP  DeviceSubType = 0x03
 )
 
-// Message subtypes.
+// Message sub.
 const (
 	DevSubTypeSCSI  DeviceSubType = 0x02
 	DevSubTypeUSB   DeviceSubType = 0x05
@@ -50,7 +50,7 @@ const (
 	DevSubTypeDNS   DeviceSubType = 0x1f
 )
 
-// Media subtypes.
+// Media sub.
 const (
 	DevSubTypePartition  DeviceSubType = 0x01
 	DevSubTypeFilePath   DeviceSubType = 0x04

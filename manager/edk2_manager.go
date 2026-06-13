@@ -14,7 +14,6 @@ import (
 	"github.com/go-logr/logr"
 	"github.com/metal3-community/uefi-firmware-manager/edk2"
 	"github.com/metal3-community/uefi-firmware-manager/efi"
-	"github.com/metal3-community/uefi-firmware-manager/types"
 	"github.com/metal3-community/uefi-firmware-manager/varstore"
 )
 
@@ -95,7 +94,7 @@ func (m *EDK2Manager) SetBootNext(index uint16) error {
 	return m.varList.SetBootNext(index)
 }
 
-func (m *EDK2Manager) SetBootLast(entry types.BootEntry) error {
+func (m *EDK2Manager) SetBootLast(entry BootEntry) error {
 	bootEntryName := "Boot0099"
 	// Create or update the boot entry variable
 	bootEntryVar := &efi.EfiVar{
@@ -124,13 +123,13 @@ func (m *EDK2Manager) SetBootLast(entry types.BootEntry) error {
 	return nil
 }
 
-func (m *EDK2Manager) GetBootLast() (*types.BootEntry, error) {
+func (m *EDK2Manager) GetBootLast() (*BootEntry, error) {
 	if bootEntryVar, found := m.varList["Boot0099"]; found {
 		bootEntry, err := bootEntryVar.GetBootEntry()
 		if err != nil {
 			return nil, fmt.Errorf("failed to get boot entry: %w", err)
 		}
-		return &types.BootEntry{
+		return &BootEntry{
 			ID:      fmt.Sprintf("%04X", 99),
 			Name:    bootEntry.Title.String(),
 			DevPath: bootEntry.DevicePath.String(),
@@ -190,14 +189,14 @@ func (m *EDK2Manager) SetBootOrder(order []string) error {
 }
 
 // GetBootEntries returns all boot entries from the firmware.
-func (m *EDK2Manager) GetBootEntries() ([]types.BootEntry, error) {
+func (m *EDK2Manager) GetBootEntries() ([]BootEntry, error) {
 	bootEntries, err := m.varList.ListBootEntries()
 	if err != nil {
 		return nil, fmt.Errorf("failed to list boot entries: %w", err)
 	}
 
-	// Convert to the public types.BootEntry type
-	result := make([]types.BootEntry, 0, len(bootEntries))
+	// Convert to the public BootEntry type
+	result := make([]BootEntry, 0, len(bootEntries))
 	for id, entry := range bootEntries {
 		// Skip empty entries
 		if entry == nil {
@@ -221,7 +220,7 @@ func (m *EDK2Manager) GetBootEntries() ([]types.BootEntry, error) {
 			}
 		}
 
-		bootEntry := types.BootEntry{
+		bootEntry := BootEntry{
 			ID:       fmt.Sprintf("%04X", id),
 			Name:     entry.Title.String(),
 			DevPath:  entry.DevicePath.String(),
@@ -236,7 +235,7 @@ func (m *EDK2Manager) GetBootEntries() ([]types.BootEntry, error) {
 }
 
 // AddBootEntry adds a new boot entry to the firmware.
-func (m *EDK2Manager) AddBootEntry(entry types.BootEntry) error {
+func (m *EDK2Manager) AddBootEntry(entry BootEntry) error {
 	foundKey := false
 	// Find the next available boot entry ID
 	maxID := uint16(0)
@@ -317,7 +316,7 @@ func (m *EDK2Manager) AddBootEntry(entry types.BootEntry) error {
 }
 
 // UpdateBootEntry updates an existing boot entry in the firmware.
-func (m *EDK2Manager) UpdateBootEntry(id string, entry types.BootEntry) error {
+func (m *EDK2Manager) UpdateBootEntry(id string, entry BootEntry) error {
 	// Add "Boot" prefix if not present
 	if !strings.HasPrefix(id, efi.BootPrefix) {
 		id = efi.BootPrefix + id
@@ -435,8 +434,8 @@ func (m *EDK2Manager) DeleteBootEntry(id string) error {
 }
 
 // GetNetworkSettings returns the current network settings.
-func (m *EDK2Manager) GetNetworkSettings() (types.NetworkSettings, error) {
-	settings := types.NetworkSettings{
+func (m *EDK2Manager) GetNetworkSettings() (NetworkSettings, error) {
+	settings := NetworkSettings{
 		EnableDHCP: true, // Default to DHCP enabled
 	}
 
@@ -476,7 +475,7 @@ func (m *EDK2Manager) GetNetworkSettings() (types.NetworkSettings, error) {
 }
 
 // SetNetworkSettings sets the network settings.
-func (m *EDK2Manager) SetNetworkSettings(settings types.NetworkSettings) error {
+func (m *EDK2Manager) SetNetworkSettings(settings NetworkSettings) error {
 	// Set MAC address if provided
 	if settings.MacAddress != "" {
 		mac, err := net.ParseMAC(settings.MacAddress)
@@ -776,7 +775,7 @@ func (m *EDK2Manager) EnablePXEBoot(enable bool) error {
 	}
 
 	// Find PXE boot entries
-	pxeEntries := make([]types.BootEntry, 0)
+	pxeEntries := make([]BootEntry, 0)
 	for _, entry := range entries {
 		if strings.Contains(entry.Name, "PXE") {
 			entry.Enabled = enable
@@ -801,7 +800,7 @@ func (m *EDK2Manager) EnablePXEBoot(enable bool) error {
 		macStr := strings.ToUpper(strings.ReplaceAll(mac.String(), ":", ""))
 
 		// Create IPv4 PXE entry
-		pxeEntry := types.BootEntry{
+		pxeEntry := BootEntry{
 			Name:     fmt.Sprintf("UEFI PXEv4 (MAC:%s)", macStr),
 			DevPath:  "MAC()/IPv4()",
 			Enabled:  true,
@@ -825,7 +824,7 @@ func (m *EDK2Manager) EnableHTTPBoot(enable bool) error {
 	}
 
 	// Find HTTP boot entries
-	httpEntries := make([]types.BootEntry, 0)
+	httpEntries := make([]BootEntry, 0)
 	for _, entry := range entries {
 		if strings.Contains(entry.Name, "HTTP") {
 			entry.Enabled = enable
@@ -850,7 +849,7 @@ func (m *EDK2Manager) EnableHTTPBoot(enable bool) error {
 		macStr := strings.ToUpper(strings.ReplaceAll(mac.String(), ":", ""))
 
 		// Create IPv4 HTTP entry
-		httpEntry := types.BootEntry{
+		httpEntry := BootEntry{
 			Name:     fmt.Sprintf("UEFI HTTPv4 (MAC:%s)", macStr),
 			DevPath:  "MAC()/IPv4()/URI()",
 			Enabled:  true,
@@ -905,8 +904,8 @@ func (m *EDK2Manager) SetConsoleConfig(consoleName string, baudRate int) error {
 }
 
 // GetSystemInfo returns information about the system.
-func (m *EDK2Manager) GetSystemInfo() (types.SystemInfo, error) {
-	info := types.SystemInfo{}
+func (m *EDK2Manager) GetSystemInfo() (SystemInfo, error) {
+	info := SystemInfo{}
 
 	// Add firmware version
 	version, err := m.GetFirmwareVersion()

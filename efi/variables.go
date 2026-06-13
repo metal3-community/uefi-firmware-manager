@@ -24,8 +24,6 @@ const (
 	EfiVariableAppendWrite                       uint32 = 0x00000040
 
 	EfiVariableDefault = EfiVariableNonVolatile | EfiVariableBootserviceAccess
-
-	hexTable = "0123456789ABCDEF"
 )
 
 // Default configurations for well-known EFI variables.

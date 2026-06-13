@@ -8,7 +8,6 @@ import (
 
 	"github.com/go-logr/logr"
 	"github.com/metal3-community/uefi-firmware-manager/efi"
-	"github.com/metal3-community/uefi-firmware-manager/types"
 	"github.com/metal3-community/uefi-firmware-manager/varstore"
 )
 
@@ -90,7 +89,7 @@ func TestEDK2Manager_GetBootEntries(t *testing.T) {
 	tests := []struct {
 		name    string
 		fields  fields
-		want    []types.BootEntry
+		want    []BootEntry
 		wantErr bool
 	}{
 		// TODO: Add test cases.
@@ -123,7 +122,7 @@ func TestEDK2Manager_AddBootEntry(t *testing.T) {
 		logger       logr.Logger
 	}
 	type args struct {
-		entry types.BootEntry
+		entry BootEntry
 	}
 	tests := []struct {
 		name    string
@@ -157,7 +156,7 @@ func TestEDK2Manager_UpdateBootEntry(t *testing.T) {
 	}
 	type args struct {
 		id    string
-		entry types.BootEntry
+		entry BootEntry
 	}
 	tests := []struct {
 		name    string
@@ -293,7 +292,7 @@ func TestEDK2Manager_GetNetworkSettings(t *testing.T) {
 	tests := []struct {
 		name    string
 		fields  fields
-		want    types.NetworkSettings
+		want    NetworkSettings
 		wantErr bool
 	}{
 		// TODO: Add test cases.
@@ -326,7 +325,7 @@ func TestEDK2Manager_SetNetworkSettings(t *testing.T) {
 		logger       logr.Logger
 	}
 	type args struct {
-		settings types.NetworkSettings
+		settings NetworkSettings
 	}
 	tests := []struct {
 		name    string
@@ -674,7 +673,7 @@ func TestEDK2Manager_GetSystemInfo(t *testing.T) {
 	tests := []struct {
 		name    string
 		fields  fields
-		want    types.SystemInfo
+		want    SystemInfo
 		wantErr bool
 	}{
 		// TODO: Add test cases.
